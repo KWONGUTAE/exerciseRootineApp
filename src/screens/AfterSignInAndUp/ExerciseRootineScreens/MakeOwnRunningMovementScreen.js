@@ -1,0 +1,518 @@
+import { useNavigation, useRoute } from '@react-navigation/native';
+import {
+  Alert,
+  Dimensions,
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
+import { MainRoutes } from '../../../navigations/routes';
+import { Text } from 'react-native';
+import { BLACK, DANGER, GRAY, PRIMARY, WHITE } from '../../../colors';
+import { TextInput } from 'react-native';
+import { TouchableWithoutFeedback } from 'react-native';
+import { useLayoutEffect, useState } from 'react';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import FastImage from '../../../components/FastImage';
+import { Feather } from '@expo/vector-icons';
+import { useEffect } from 'react';
+import { useCallback } from 'react';
+import { useUserState } from '../../../contexts/UserContext';
+import HeaderRight from '../../../components/HeaderRight';
+import {
+  createRunningEct,
+  createRunningMachine,
+  createRunningRiversideOrBeach,
+  createRunningTrack,
+} from '../../../api/running';
+
+const MakeOwnRunningMovementScreen = () => {
+  const navigation = useNavigation();
+  const { params } = useRoute();
+  const [user] = useUserState();
+
+  const [Track, setTrack] = useState(true);
+  const [Machine, setMachine] = useState(false);
+  const [RiversideOrBeach, setRiversideOrBeach] = useState(false);
+  const [ect, setect] = useState(false);
+
+  const [TypeOfEquipment] = useState('');
+
+  const [ExercisePhoto, setExercisePhoto] = useState([]);
+
+  const [ExerciseTitle, setHealthName] = useState('');
+  const [ExerciseExplanation, setHealthExplanation] = useState('');
+
+  const [isFocused, setIsFocused] = useState(false);
+  const [disabled, setDisabled] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    if (params && params.selectedPhotos) {
+      // 이미지를 선택하면 해당 이미지 정보로 photos 상태를 덮어씌웁니다.
+      setExercisePhoto(params.selectedPhotos);
+    }
+  }, [params]);
+
+  useEffect(() => {
+    setDisabled(isLoading || !ExerciseTitle);
+  }, [isLoading, ExerciseTitle]);
+
+  const onSubmitTrack = useCallback(async () => {
+    if (!disabled) {
+      setIsLoading(true);
+      try {
+        createRunningTrack({
+          user,
+          ExercisePhoto,
+          ExerciseTitle,
+          ExerciseExplanation,
+          TypeOfEquipment,
+        });
+
+        navigation.goBack();
+      } catch (e) {
+        Alert.alert('등록 실패', e.message);
+        setIsLoading(false);
+      }
+    }
+  }, [
+    disabled,
+    ExerciseExplanation,
+    ExerciseTitle,
+    ExercisePhoto,
+    user,
+    navigation,
+    TypeOfEquipment,
+  ]);
+  const onSubmitMachine = useCallback(async () => {
+    if (!disabled) {
+      setIsLoading(true);
+      try {
+        createRunningMachine({
+          user,
+          ExercisePhoto,
+          ExerciseTitle,
+          ExerciseExplanation,
+          TypeOfEquipment,
+        });
+
+        navigation.goBack();
+      } catch (e) {
+        Alert.alert('등록 실패', e.message);
+        setIsLoading(false);
+      }
+    }
+  }, [
+    disabled,
+    ExerciseExplanation,
+    ExerciseTitle,
+    ExercisePhoto,
+    user,
+    navigation,
+    TypeOfEquipment,
+  ]);
+  const onSubmitRiversideOrBeach = useCallback(async () => {
+    if (!disabled) {
+      setIsLoading(true);
+      try {
+        createRunningRiversideOrBeach({
+          user,
+          ExercisePhoto,
+          ExerciseTitle,
+          ExerciseExplanation,
+          TypeOfEquipment,
+        });
+
+        navigation.goBack();
+      } catch (e) {
+        Alert.alert('등록 실패', e.message);
+        setIsLoading(false);
+      }
+    }
+  }, [
+    disabled,
+    ExerciseExplanation,
+    ExerciseTitle,
+    ExercisePhoto,
+    user,
+    navigation,
+    TypeOfEquipment,
+  ]);
+  const onSubmitEct = useCallback(async () => {
+    if (!disabled) {
+      setIsLoading(true);
+      try {
+        createRunningEct({
+          user,
+          ExercisePhoto,
+          ExerciseTitle,
+          ExerciseExplanation,
+          TypeOfEquipment,
+        });
+
+        navigation.goBack();
+      } catch (e) {
+        Alert.alert('등록 실패', e.message);
+        setIsLoading(false);
+      }
+    }
+  }, [
+    disabled,
+    ExerciseExplanation,
+    ExerciseTitle,
+    ExercisePhoto,
+    user,
+    navigation,
+    TypeOfEquipment,
+  ]);
+
+  const XButtonPress = (index) => {
+    // 해당 인덱스의 사진을 제거하기 위해 새로운 배열을 생성합니다.
+    const newPhotos = [...ExercisePhoto];
+    newPhotos.splice(index, 1); // 해당 인덱스의 사진을 삭제합니다.
+    setExercisePhoto(newPhotos); // 상태 업데이트
+  };
+
+  const handleTrackTrueRestFalseModal = () => {
+    setTrack(true);
+    setMachine(false);
+    setRiversideOrBeach(false);
+    setect(false);
+  };
+  const handleMachineTrueRestFalseModal = () => {
+    setTrack(false);
+    setMachine(true);
+    setRiversideOrBeach(false);
+    setect(false);
+  };
+  const handleRiversideOrBeachTrueRestFalseModal = () => {
+    setTrack(false);
+    setMachine(false);
+    setRiversideOrBeach(true);
+    setect(false);
+  };
+  const handleEctTrueRestFalseModal = () => {
+    setTrack(false);
+    setMachine(false);
+    setRiversideOrBeach(false);
+    setect(true);
+  };
+
+  const handleInputChangeName = (text) => {
+    setHealthName(text);
+  };
+
+  const handleInputChangeExplanation = (text) => {
+    setHealthExplanation(text);
+  };
+
+  const dismissKeyboard = () => {
+    Keyboard.dismiss(); // 키보드를 내리는 함수
+  };
+
+  useLayoutEffect(() => {
+    const handlePress = () => {
+      if (Track) {
+        onSubmitTrack();
+      } else if (Machine) {
+        onSubmitMachine();
+      } else if (RiversideOrBeach) {
+        onSubmitRiversideOrBeach();
+      } else if (ect) {
+        onSubmitEct();
+      }
+    };
+
+    navigation.setOptions({
+      headerRight: () => (
+        <HeaderRight disabled={disabled} onPress={handlePress} />
+      ),
+    });
+  }, [
+    navigation,
+    disabled,
+    Track,
+    Machine,
+    RiversideOrBeach,
+    ect,
+    onSubmitTrack,
+    onSubmitMachine,
+    onSubmitRiversideOrBeach,
+    onSubmitEct,
+  ]);
+
+  return (
+    <View style={{ flex: 1, padding: 20 }}>
+      <TouchableWithoutFeedback onPress={dismissKeyboard}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'} // 키보드의 올라오는 방향을 설정
+          style={{ flex: 1 }}
+        >
+          <View style={styles.modalContainer}>
+            <View style={styles.modalContent}>
+              <TextInput
+                placeholder="운동 이름을 입력해주세요. (필수)"
+                keyboardType="default"
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+                onChangeText={handleInputChangeName}
+                value={ExerciseTitle}
+                maxLength={20}
+                style={[
+                  {
+                    borderColor:
+                      ExerciseTitle || isFocused ? GRAY.LIGHT : GRAY.LIGHT,
+                    color: ExerciseTitle || isFocused ? BLACK : GRAY.LIGHT,
+                  },
+                  styles.input,
+                ]}
+                textContentType="none"
+                autoCapitalize="none"
+                autoCorrect={false}
+              />
+              <View style={styles.betweenInputView} />
+              <TextInput
+                placeholder="운동 설명을 간략히 입력해주세요. (선택)"
+                keyboardType="default"
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+                onChangeText={handleInputChangeExplanation}
+                value={ExerciseExplanation}
+                maxLength={40}
+                style={[
+                  {
+                    borderColor:
+                      ExerciseExplanation || isFocused
+                        ? GRAY.LIGHT
+                        : GRAY.LIGHT,
+                    color:
+                      ExerciseExplanation || isFocused ? BLACK : GRAY.LIGHT,
+                  },
+                  styles.input,
+                ]}
+                textContentType="none"
+                autoCapitalize="none"
+                autoCorrect={false}
+              />
+              <View style={{ flexDirection: 'row' }}>
+                <Text style={{ paddingTop: 40 }}>
+                  운동 부위를 선택해주세요.{' '}
+                </Text>
+                <Text style={{ paddingTop: 40, color: DANGER.DEFAULT }}>
+                  (필수)
+                </Text>
+              </View>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  marginTop: 20,
+                }}
+              >
+                <Pressable onPress={handleTrackTrueRestFalseModal}>
+                  {Track ? (
+                    <View
+                      style={[
+                        styles.selectBodyPartView,
+                        styles.selectBodyPartViewTrue,
+                      ]}
+                    >
+                      <Text style={styles.selectBodyPartText}>트랙</Text>
+                    </View>
+                  ) : (
+                    <View style={styles.selectBodyPartView}>
+                      <Text>트랙</Text>
+                    </View>
+                  )}
+                </Pressable>
+                <Pressable onPress={handleMachineTrueRestFalseModal}>
+                  {Machine ? (
+                    <View
+                      style={[
+                        styles.selectBodyPartView,
+                        styles.selectBodyPartViewTrue,
+                      ]}
+                    >
+                      <Text style={styles.selectBodyPartText}>러닝머신</Text>
+                    </View>
+                  ) : (
+                    <View style={styles.selectBodyPartView}>
+                      <Text>러닝머신</Text>
+                    </View>
+                  )}
+                </Pressable>
+                <Pressable onPress={handleRiversideOrBeachTrueRestFalseModal}>
+                  {RiversideOrBeach ? (
+                    <View
+                      style={[
+                        styles.selectBodyPartView,
+                        styles.selectBodyPartViewTrue,
+                      ]}
+                    >
+                      <Text style={styles.selectBodyPartText}>
+                        강변 및 해변
+                      </Text>
+                    </View>
+                  ) : (
+                    <View style={styles.selectBodyPartView}>
+                      <Text>강변 및 해변</Text>
+                    </View>
+                  )}
+                </Pressable>
+                <Pressable onPress={handleEctTrueRestFalseModal}>
+                  {ect ? (
+                    <View
+                      style={[
+                        styles.selectBodyPartView,
+                        styles.selectBodyPartViewTrue,
+                      ]}
+                    >
+                      <Text style={styles.selectBodyPartText}>기타</Text>
+                    </View>
+                  ) : (
+                    <View style={styles.selectBodyPartView}>
+                      <Text>기타</Text>
+                    </View>
+                  )}
+                </Pressable>
+              </View>
+
+              <Text style={{ paddingTop: 40, paddingBottom: 20, fontSize: 18 }}>
+                사진 등록 (최대 1장)
+              </Text>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                }}
+              >
+                <Pressable
+                  style={styles.goToImgaePickerButton}
+                  onPress={() =>
+                    navigation.navigate(MainRoutes.IMAGE_PICKER, {
+                      maxCount: 1, // 남은 사진 업로드 가능 개수
+                    })
+                  }
+                >
+                  <MaterialCommunityIcons
+                    name="image-plus"
+                    size={30}
+                    color={GRAY.DARK}
+                  />
+                </Pressable>
+                {ExercisePhoto.map((photo, index) => (
+                  <View key={index} style={styles.imageContainer}>
+                    <FastImage
+                      source={{ uri: photo.uri }}
+                      style={styles.image}
+                    />
+                    <Pressable
+                      onPress={() => XButtonPress(index)}
+                      style={styles.FeatherView}
+                    >
+                      <Feather name="x" size={25} color={WHITE} />
+                    </Pressable>
+                  </View>
+                ))}
+              </View>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </TouchableWithoutFeedback>
+    </View>
+  );
+};
+
+const imageWidth = Dimensions.get('window').width;
+const imageHeight = Dimensions.get('window').height;
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  customButtonContainer: {
+    // custom container style
+    marginTop: 20,
+  },
+  customButton: {
+    // custom button style
+    backgroundColor: 'purple',
+  },
+  customButtonTitle: {
+    // custom title style
+    color: 'white',
+  },
+  makeOwnExercise: {
+    lineHeight: imageHeight / 20,
+    fontSize: imageHeight / 40,
+  },
+  makeOwnExerciseView: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: imageHeight / 40,
+  },
+  betweenInputView: {
+    paddingVertical: 10,
+  },
+  input: {
+    borderWidth: 1,
+    borderRadius: 10,
+    height: imageHeight / 15,
+    paddingHorizontal: 10,
+  },
+  goToImagePickerButton: {
+    container: {
+      width: (imageWidth - 40) / 4 - 5,
+      height: (imageWidth - 40) / 4 - 5,
+    },
+    button: {
+      paddingVertical: ((imageWidth - 40) / 4 - 5 - 50) / 2,
+      justifyContent: 'center',
+      alignItems: 'center',
+      backgroundColor: PRIMARY.DEFAULT,
+      borderRadius: 15,
+    },
+    title: {
+      fontSize: 50,
+      fontWeight: '200',
+      lineHeight: 50,
+      color: WHITE,
+    },
+  },
+  selectBodyPartView: {
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: (imageWidth - 40) / 4.5,
+    height: (imageWidth - 40) / 6,
+    borderRadius: 10,
+  },
+  selectBodyPartViewTrue: {
+    backgroundColor: PRIMARY.DEFAULT,
+    borderColor: PRIMARY.DEFAULT,
+  },
+  selectBodyPartText: {
+    color: WHITE,
+  },
+  goToImgaePickerButton: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: GRAY.LIGHT,
+    borderRadius: 15,
+    height: (imageWidth - 40) / 2.1,
+    width: (imageWidth - 40) / 2.1,
+  },
+  image: {
+    borderRadius: 15,
+    height: (imageWidth - 40) / 2.1,
+    width: (imageWidth - 40) / 2.1,
+  },
+});
+export default MakeOwnRunningMovementScreen;

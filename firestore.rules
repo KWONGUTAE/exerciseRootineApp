@@ -1,0 +1,18 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+        match /posts/{document=**} {
+    allow read: if request.auth != null;
+    allow create: if request.auth != null;
+    allow update: if resource.data.user.uid == request.auth.uid
+    allow delete: if resource.data.user.uid == request.auth.uid;
+    }
+        match /HealthChest/{document=**} {
+    allow read: if request.auth != null;
+    allow create: if request.auth != null;
+    allow update: if resource.data.user.uid == request.auth.uid
+    allow delete: if resource.data.user.uid == request.auth.uid;
+    }
+  }
+}
